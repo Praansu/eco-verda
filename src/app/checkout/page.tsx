@@ -3,7 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import CheckoutForm from "./CheckoutForm";
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cancelled?: string }>;
+}) {
+  const { cancelled } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/auth/login?callbackUrl=/checkout");
@@ -29,9 +34,18 @@ export default async function CheckoutPage() {
         Checkout
       </h1>
 
+      {cancelled && (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          Payment was cancelled. Your cart is unchanged.
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <CheckoutForm total={total} />
+          <CheckoutForm
+            total={total}
+            paymentsEnabled={Boolean(process.env.STRIPE_SECRET_KEY)}
+          />
         </div>
 
         <div>

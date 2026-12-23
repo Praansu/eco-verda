@@ -37,7 +37,7 @@ export default async function ProductDetailPage({
         {/* Image */}
         <div className="relative aspect-square rounded-3xl overflow-hidden bg-gray-50 dark:bg-gray-800">
           <Image
-            src={JSON.parse(product.images)[0]}
+            src={JSON.parse(product.images)[0] || "/images/eco.jpg"}
             alt={product.name}
             fill
             className="object-cover"
@@ -116,7 +116,7 @@ export default async function ProductDetailPage({
               >
                 <div className="relative aspect-square rounded-xl overflow-hidden bg-gray-50 mb-3">
                   <Image
-                    src={JSON.parse(p.images)[0]}
+                    src={JSON.parse(p.images)[0] || "/images/eco.jpg"}
                     alt={p.name}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"

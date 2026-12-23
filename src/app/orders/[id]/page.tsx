@@ -6,9 +6,12 @@ import Link from "next/link";
 
 export default async function OrderDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ paid?: string }>;
 }) {
+  const { paid } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/auth/login");
@@ -44,6 +47,16 @@ export default async function OrderDetailPage({
       >
         ← Back to Orders
       </Link>
+
+      {order.status === "paid" ? (
+        <div className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
+          Payment successful. Thank you.
+        </div>
+      ) : paid ? (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          Payment received, confirming with Stripe. This page will update shortly.
+        </div>
+      ) : null}
 
       <div className="bg-white dark:bg-[#1a2b24] rounded-3xl p-8 border border-gray-100 dark:border-gray-800">
         <div className="flex items-center justify-between mb-6">

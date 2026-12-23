@@ -24,7 +24,7 @@ export default function ProductCard({
   category,
 }: ProductCardProps) {
   const [adding, setAdding] = useState(false);
-  const imageUrl = JSON.parse(images)[0];
+  const imageUrl = JSON.parse(images)[0] || "/images/eco.jpg";
 
   const handleAddToCart = async () => {
     setAdding(true);

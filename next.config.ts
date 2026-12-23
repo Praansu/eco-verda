@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
+  // Server mode (auth + API routes + Prisma) — do not set output: "export".
   images: {
     remotePatterns: [
       {

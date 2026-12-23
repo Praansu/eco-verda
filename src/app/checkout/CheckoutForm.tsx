@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Loader2 } from "lucide-react";
 
-export default function CheckoutForm({ total }: { total: number }) {
+export default function CheckoutForm({
+  total,
+  paymentsEnabled,
+}: {
+  total: number;
+  paymentsEnabled: boolean;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [address, setAddress] = useState("");
@@ -28,8 +34,12 @@ export default function CheckoutForm({ total }: { total: number }) {
       const data = await res.json();
       if (data.error) {
         toast.error(data.error);
+      } else if (data.url) {
+        // Stripe Checkout: leave the site to pay, webhook marks the order paid.
+        window.location.href = data.url;
+        return;
       } else {
-        toast.success("Order placed successfully! 🌱");
+        toast.success("Demo order placed");
         router.push(`/orders/${data.id}`);
         router.refresh();
       }
@@ -72,10 +82,16 @@ export default function CheckoutForm({ total }: { total: number }) {
         className="w-full py-3.5 rounded-full bg-[#1b4d3e] text-white font-semibold text-sm hover:bg-[#143d30] transition disabled:opacity-50 flex items-center justify-center gap-2"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-        {loading ? "Processing..." : `Pay Rs. ${total.toLocaleString("en-IN")}`}
+        {loading
+          ? "Processing..."
+          : paymentsEnabled
+            ? `Pay Rs. ${total.toLocaleString("en-IN")} with Stripe`
+            : `Place demo order · Rs. ${total.toLocaleString("en-IN")}`}
       </button>
       <p className="text-xs text-gray-400 text-center">
-        This is a demo. No real payment will be processed.
+        {paymentsEnabled
+          ? "Secure payment by Stripe."
+          : "Demo mode: payments are not configured, so this order is saved as pending."}
       </p>
     </form>
   );
