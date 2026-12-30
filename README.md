@@ -24,6 +24,10 @@ Eco-friendly marketplace built to learn **Next.js properly**. Not a tutorial clo
 
 *Demo order placed on the live site: status pending, address and price snapshot saved. With Stripe keys set, the webhook flips this to paid.*
 
+![Seller dashboard screenshot](docs/seller-dashboard.png)
+
+*Seller dashboard (admin only): order and revenue summary, product list with edit and delete, category management. Sign in with the demo admin account above and open /seller. A Seller link appears in the header for admins only.*
+
 ## Stack
 
 | Layer | Tech |
