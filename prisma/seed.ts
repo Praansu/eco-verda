@@ -22,6 +22,7 @@ async function main() {
       name: "Admin",
       email: "admin@ecoverda.com",
       hashedPassword,
+      role: "admin",
     },
   });
 

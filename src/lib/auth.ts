@@ -32,6 +32,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           email: user.email,
           name: user.name,
           image: user.image,
+          role: user.role ?? "customer",
         };
       },
     }),
@@ -39,9 +40,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async session({ session, token }) {
       if (token.sub && session.user) session.user.id = token.sub;
+      if (session.user) {
+        (session.user as { role?: string }).role =
+          typeof token.role === "string" ? token.role : "customer";
+      }
       return session;
     },
-    async jwt({ token }) {
+    async jwt({ token, user }) {
+      if (user) {
+        token.role =
+          (user as { role?: string }).role ?? "customer";
+      } else if (!token.role) {
+        token.role = "customer";
+      }
       return token;
     },
   },

@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import NewsletterSection from "@/components/NewsletterSection";
 import { placeholders } from "@/lib/placeholders";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const products = await prisma.product.findMany({
     where: { featured: true },

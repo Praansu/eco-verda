@@ -21,10 +21,13 @@ export default function Header() {
     localStorage.setItem("theme", next ? "dark" : "light");
   };
 
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
+
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/products", label: "Products" },
     { href: "/orders", label: "Orders" },
+    ...(isAdmin ? [{ href: "/seller", label: "Seller" }] : []),
   ];
 
   const isActive = (href: string) =>
