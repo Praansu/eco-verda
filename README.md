@@ -8,6 +8,22 @@
 
 Eco-friendly marketplace built to learn **Next.js properly**. Not a tutorial clone — real features, real bugs, real fixes.
 
+**Live demo:** https://eco-verda.vercel.app (demo login `admin@ecoverda.com` / `admin123`, payments in demo mode, no real charge)
+
+### Screenshots (live demo, Dec 2026)
+
+![Storefront with search and category filters](docs/storefront.png)
+
+*Storefront: URL-synced search and category filters over the seeded catalogue.*
+
+![Cart with quantity controls and total](docs/cart.png)
+
+*Database-backed cart: quantity controls, line totals, server-side total at checkout.*
+
+![Order detail showing pending status](docs/order.png)
+
+*Demo order placed on the live site: status pending, address and price snapshot saved. With Stripe keys set, the webhook flips this to paid.*
+
 ## Stack
 
 | Layer | Tech |
