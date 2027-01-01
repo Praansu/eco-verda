@@ -99,6 +99,63 @@ export async function subscribeNewsletter(formData: FormData) {
   return { success: true };
 }
 
+export async function submitReview(productId: string, rating: number, comment: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Please sign in to write a review" };
+  }
+
+  const stars = Number(rating);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+    return { error: "Please choose a rating from 1 to 5 stars" };
+  }
+
+  const text = (comment ?? "").trim();
+  if (!text) {
+    return { error: "Please write a short review" };
+  }
+  if (text.length > 1000) {
+    return { error: "Review is too long (1000 characters max)" };
+  }
+
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { id: true },
+  });
+  if (!product) {
+    return { error: "Product not found" };
+  }
+
+  // One review per user per product (unique constraint in the schema):
+  // submitting again updates the existing review instead of stacking.
+  await prisma.review.upsert({
+    where: {
+      userId_productId: { userId: session.user.id, productId },
+    },
+    create: { userId: session.user.id, productId, rating: stars, comment: text },
+    update: { rating: stars, comment: text },
+  });
+
+  revalidatePath(`/products/${productId}`);
+  revalidatePath("/products");
+  return { success: true };
+}
+
+export async function deleteReview(productId: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Please sign in first" };
+  }
+
+  await prisma.review.deleteMany({
+    where: { userId: session.user.id, productId },
+  });
+
+  revalidatePath(`/products/${productId}`);
+  revalidatePath("/products");
+  return { success: true };
+}
+
 export async function submitContact(formData: FormData) {
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;

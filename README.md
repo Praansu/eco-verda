@@ -85,7 +85,8 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 - ✅ Search with URL-synced filters (debounced)
 - ✅ Checkout with Stripe Checkout, webhook-verified payment, stock decrement on payment
 - ✅ Demo mode without Stripe keys (order saved as pending)
-- ⚠️ Seller dashboard — half built
+- ✅ Seller dashboard (admin only): product and category management, order list with status controls
+- ✅ Product reviews: signed-in users post, update, or delete their one review per product; average rating shown on the product page
 
 ## What I Learned
 
@@ -96,7 +97,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 ## Deploying
 
-Not live yet. The planned setup:
+Live demo: https://eco-verda.vercel.app (demo login `admin@ecoverda.com` / `admin123`; Stripe runs in demo mode there until real test keys are added). For your own deployment, the setup is:
 
 1. Hosted Postgres (Neon free tier), switch `provider` in `prisma/schema.prisma` from `sqlite` to `postgresql`
 2. Vercel project with env vars: `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`

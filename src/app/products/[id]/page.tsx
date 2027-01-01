@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import ProductDetailClient from "./ProductDetailClient";
+import ReviewForm from "./ReviewForm";
 
 export default async function ProductDetailPage({
   params,
@@ -21,6 +23,16 @@ export default async function ProductDetailPage({
   });
 
   if (!product) notFound();
+
+  const session = await auth();
+  const reviewCount = product.reviews.length;
+  const avgRating = reviewCount
+    ? product.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+    : 0;
+  const userId = session?.user?.id;
+  const myReview = userId
+    ? (product.reviews.find((r) => r.userId === userId) ?? null)
+    : null;
 
   const relatedProducts = await prisma.product.findMany({
     where: {
@@ -57,6 +69,21 @@ export default async function ProductDetailPage({
           <p className="text-2xl font-bold text-[#1b4d3e] dark:text-[#4caf7a] mb-6">
             Rs. {product.price.toLocaleString("en-IN")}
           </p>
+          {reviewCount > 0 && (
+            <a
+              href="#reviews"
+              className="inline-flex items-center gap-2 mb-6 text-sm text-gray-500 dark:text-gray-400 hover:text-[#1b4d3e] dark:hover:text-[#4caf7a] transition"
+            >
+              <span className="text-[#d4a373]">
+                {"★".repeat(Math.round(avgRating))}
+                {"☆".repeat(5 - Math.round(avgRating))}
+              </span>
+              <span>
+                {avgRating.toFixed(1)} · {reviewCount} review
+                {reviewCount === 1 ? "" : "s"}
+              </span>
+            </a>
+          )}
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-8">
             {product.description}
           </p>
@@ -70,12 +97,28 @@ export default async function ProductDetailPage({
       </div>
 
       {/* Reviews */}
-      <div className="mb-16">
+      <div className="mb-16" id="reviews">
         <h2 className="font-serif text-2xl text-[#1b4d3e] dark:text-[#4caf7a] mb-6">
           Reviews
+          {reviewCount > 0 && (
+            <span className="ml-3 text-base font-sans font-normal text-gray-400">
+              {avgRating.toFixed(1)} average · {reviewCount} review
+              {reviewCount === 1 ? "" : "s"}
+            </span>
+          )}
         </h2>
+        <ReviewForm
+          key={myReview ? `mine-${myReview.id}` : "new"}
+          productId={product.id}
+          isLoggedIn={Boolean(session?.user?.id)}
+          userReview={
+            myReview
+              ? { rating: myReview.rating, comment: myReview.comment }
+              : null
+          }
+        />
         {product.reviews.length === 0 ? (
-          <p className="text-gray-400">No reviews yet. Be the first!</p>
+          <p className="text-gray-400">No reviews yet.</p>
         ) : (
           <div className="space-y-4">
             {product.reviews.map((review) => (
@@ -90,6 +133,13 @@ export default async function ProductDetailPage({
                   </div>
                   <span className="text-sm text-gray-400">
                     {review.user.name}
+                  </span>
+                  <span className="text-xs text-gray-400">
+                    {new Date(review.createdAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
                   </span>
                 </div>
                 <p className="text-gray-600 dark:text-gray-400 text-sm">
